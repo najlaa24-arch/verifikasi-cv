@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verifikasi PDF (RSA-PSS + SHA3-256)</title>
+  <script src="https://cdn.jsdelivr.net/npm/js-sha3@0.9.3/build/sha3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      max-width: 640px;
+      margin: 2.5rem auto;
+      padding: 0 1rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 .4rem; }
+    .sub { color: #475569; font-size: .92rem; margin: 0 0 1.25rem; }
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .dropzone:hover { border-color: #2563eb; background: #eff6ff; }
+    input[type="file"] { display: none; }
+    .file-name { margin-top: .6rem; font-size: .9rem; color: #334155; font-weight: 600; }
+    button {
+      width: 100%;
+      margin-top: 1rem;
+      padding: .75rem 1rem;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .badge {
+      display: inline-block;
+      margin-top: 1.2rem;
+      padding: .35rem .7rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: .9rem;
+    }
+    .valid { background: #dcfce7; color: #166534; }
+    .invalid { background: #fee2e2; color: #991b1b; }
+    .info { background: #e2e8f0; color: #1e293b; }
+    pre {
+      margin-top: .75rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: .82rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .qr-box {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .qr-box h2 { font-size: 1rem; margin: 0 0 .35rem; }
+    .qr-box p { font-size: .85rem; color: #475569; margin: 0 0 .85rem; }
+    #qrcode {
+      display: inline-flex;
+      padding: .75rem;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .url-row {
+      display: flex;
+      gap: .5rem;
+      margin-top: .75rem;
+    }
+    .url-row input {
+      flex: 1;
+      padding: .5rem .65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: .82rem;
+    }
+    .url-row button {
+      width: auto;
+      margin-top: 0;
+      padding: .5rem .85rem;
+      font-size: .82rem;
+    }
+    details { margin-top: 1rem; font-size: .85rem; color: #475569; }
+    textarea {
+      width: 100%;
+      margin-top: .5rem;
+      font-family: ui-monospace, monospace;
+      font-size: .78rem;
+      padding: .6rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Verifikasi Tanda Tangan Dokumen PDF</h1>
+    <p class="sub">Unggah berkas PDF untuk memeriksa keaslian &amp; integritas (RSA-PSS + SHA3-256).</p>
+
+    <label class="dropzone" for="pdfInput">
+      <div><strong>Klik untuk pilih berkas PDF</strong> (misalnya <code>cv.pdf</code>)</div>
+      <div class="file-name" id="fileLabel">Belum ada berkas dipilih</div>
+      <input id="pdfInput" type="file" accept="application/pdf,.pdf" />
+    </label>
+
+    <button id="verifyBtn" type="button">Verifikasi PDF</button>
+
+    <div id="resultBox" style="display:none;">
+      <div id="statusBadge" class="badge info">MENUNGGU</div>
+      <pre id="detailBox"></pre>
+    </div>
+
+    <div class="qr-box">
+      <h2>QR Code Halaman Verifikasi</h2>
+      <p>Scan QR Code ini dengan kamera HP untuk membuka halaman verifikasi.</p>
+      <div id="qrcode"></div>
+      <div class="url-row">
+        <input id="qrUrlInput" type="text" placeholder="https://username.github.io/verifikasi-cv/" />
+        <button id="updateQrBtn" type="button">Perbarui QR</button>
+      </div>
+    </div>
+
+    <details>
+      <summary>Kunci publik &amp; signature bawaan (opsional diubah)</summary>
+      <label style="display:block;margin-top:.6rem;">
+        Public Key (PEM)
+        <textarea id="pemBox" rows="6">-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4VKM0wMVXk6Ql+DPs52G
+jwUqgCcO7ppfPqR+f7IntZNZ4SPzT09GDOkG+zRm3uW6GKoI55UwCbDPiAIBqyQH
+jpudSx8dHLhjsX7VZdQ/Ylrm0UCLi9Lr3To8kW+rLweLmiXnIfOK5m34JDtyKYvw
+Mi0XItr+lZiBwjn4cEvDQhUUCdDOA/JK2mzE0d5HB5Fqdj9yfZndV4GbPoNrg6v4
+M4hehjoehhZShH4CEMYazrpy6chJ/S0/+rrOqeQZr4OQ+7o8oBU+cerB9T6rk/at
+86EPXhGk9sDB/6ncN37u18JlgN1H48pjyiyyCGSDOYe/5JJ4IMxKsGk79Zxq7sGg
+4QIDAQAB
+-----END PUBLIC KEY-----</textarea>
+      </label>
+      <label style="display:block;margin-top:.6rem;">
+        Signature (Hex)
+        <textarea id="sigBox" rows="4">0bf9446ee9137ae09c39287985a1702620a154e91554e819c53a49d5cb8c01f3c1ab4d8e015eb20babff1ee4e9b6860a363a18334ea4892fe9e61c3cb75d938c58b3ed25051dd41c7f7d26aff2770a947671db2c7922fd024ea6857b3167b00a28e22a137a308ea1399275564ad0961334692b35bafb5736e409c808a0451a22b02ee3f357ee99af8a46c289819e25193850ebe5758bb66aa0b4be2c16d8fb10b21469d10ddb1166d7ada3ecd7f8f54228deed29fe9084f8df22f6223eddfe2e897b227d8346f05bf37d82a135229015f94ff89ae46d26caac24df180fcbda241c4818981c45aed9b4f441bd60620970aff1da0e41a0475a368f66bf4311bb8e</textarea>
+      </label>
+    </details>
+  </div>
+
+  <script>
+    // Ganti dengan URL web publik kamu setelah di-upload (misalnya GitHub Pages)
+    const DEFAULT_WEB_URL = "";
+
+    const qrContainer = document.getElementById("qrcode");
+    const qrUrlInput = document.getElementById("qrUrlInput");
+    const updateQrBtn = document.getElementById("updateQrBtn");
+
+    function renderQrCode(text) {
+      qrContainer.innerHTML = "";
+      const target = (text || "").trim() || window.location.href;
+      new QRCode(qrContainer, {
+        text: target,
+        width: 168,
+        height: 168,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    qrUrlInput.value = DEFAULT_WEB_URL || window.location.href;
+    renderQrCode(qrUrlInput.value);
+    updateQrBtn.addEventListener("click", () => renderQrCode(qrUrlInput.value));
+
+    const concat = (...arrs) => {
+      const total = arrs.reduce((acc, a) => acc + a.length, 0);
+      const out = new Uint8Array(total);
+      let offset = 0;
+      for (const a of arrs) {
+        out.set(a, offset);
+        offset += a.length;
+      }
+      return out;
+    };
+
+    const sha3Bytes = (u8) => new Uint8Array(sha3_256.arrayBuffer(u8));
+    const toHex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+    const fromHex = (hexStr) => {
+      const clean = hexStr.replace(/[^0-9a-fA-F]/g, "");
+      if (clean.length % 2 !== 0) throw new Error("Panjang hex signature tidak genap.");
+      const out = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < out.length; i++) {
+        out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+      }
+      return out;
+    };
+
+    const bytesToBigInt = (u8) => (u8.length ? BigInt("0x" + toHex(u8)) : 0n);
+
+    const bigIntToBytes = (num, length) => {
+      const hex = num.toString(16).padStart(length * 2, "0");
+      const out = new Uint8Array(length);
+      for (let i = 0; i < length; i++) {
+        out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      }
+      return out;
+    };
+
+    const modPow = (base, exp, mod) => {
+      let result = 1n;
+      let b = base % mod;
+      let e = exp;
+      while (e > 0n) {
+        if (e & 1n) result = (result * b) % mod;
+        e >>= 1n;
+        b = (b * b) % mod;
+      }
+      return result;
+    };
+
+    const mgf1Sha3 = (seed, maskLen) => {
+      const chunks = [];
+      let currentLen = 0;
+      for (let counter = 0; currentLen < maskLen; counter++) {
+        const cBytes = new Uint8Array([
+          (counter >>> 24) & 0xff,
+          (counter >>> 16) & 0xff,
+          (counter >>> 8) & 0xff,
+          counter & 0xff,
+        ]);
+        const digest = sha3Bytes(concat(seed, cBytes));
+        chunks.push(digest);
+        currentLen += digest.length;
+      }
+      return concat(...chunks).slice(0, maskLen);
+    };
+
+    async function extractModulusAndExponent(pemText) {
+      const pemClean = pemText.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+      if (!pemClean) throw new Error("Public key PEM kosong.");
+      const der = Uint8Array.from(atob(pemClean), (c) => c.charCodeAt(0));
+
+      const cryptoKey = await crypto.subtle.importKey(
+        "spki",
+        der,
+        { name: "RSA-PSS", hash: "SHA-256" },
+        true,
+        ["verify"]
+      );
+      const jwk = await crypto.subtle.exportKey("jwk", cryptoKey);
+
+      const b64UrlToBigInt = (b64u) => {
+        const norm = b64u.replace(/-/g, "+").replace(/_/g, "/");
+        const pad = norm.padEnd(Math.ceil(norm.length / 4) * 4, "=");
+        const bin = atob(pad);
+        return bytesToBigInt(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+      };
+
+      return {
+        n: b64UrlToBigInt(jwk.n),
+        e: b64UrlToBigInt(jwk.e),
+      };
+    }
+
+    function verifyRsaPssSha3(n, e, messageBytes, sigBytes) {
+      const modBits = n.toString(2).length;
+      const k = Math.ceil(modBits / 8);
+      const emBits = modBits - 1;
+      const emLen = Math.ceil(emBits / 8);
+      const hLen = 32;
+      const sLen = emLen - hLen - 2;
+
+      if (sLen < 0 || sigBytes.length !== k) return false;
+
+      const s = bytesToBigInt(sigBytes);
+      if (s >= n) return false;
+
+      const m = modPow(s, e, n);
+      const em = bigIntToBytes(m, emLen);
+
+      if (em[emLen - 1] !== 0xbc) return false;
+
+      const maskedDB = em.slice(0, emLen - hLen - 1);
+      const h = em.slice(emLen - hLen - 1, emLen - 1);
+
+      const unusedBits = 8 * emLen - emBits;
+      if (unusedBits > 0 && (maskedDB[0] & (0xff << (8 - unusedBits))) !== 0) {
+        return false;
+      }
+
+      const dbMask = mgf1Sha3(h, emLen - hLen - 1);
+      const db = maskedDB.map((byte, idx) => byte ^ dbMask[idx]);
+      if (unusedBits > 0) {
+        db[0] &= 0xff >>> unusedBits;
+      }
+
+      const psLen = emLen - hLen - sLen - 2;
+      for (let i = 0; i < psLen; i++) {
+        if (db[i] !== 0x00) return false;
+      }
+      if (db[psLen] !== 0x01) return false;
+
+      const salt = db.slice(db.length - sLen);
+      const mHash = sha3Bytes(messageBytes);
+      const mPrime = concat(new Uint8Array(8), mHash, salt);
+      const hPrime = sha3Bytes(mPrime);
+
+      if (hPrime.length !== h.length) return false;
+      let diff = 0;
+      for (let i = 0; i < h.length; i++) {
+        diff |= hPrime[i] ^ h[i];
+      }
+      return diff === 0;
+    }
+
+    const pdfInput = document.getElementById("pdfInput");
+    const fileLabel = document.getElementById("fileLabel");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const resultBox = document.getElementById("resultBox");
+    const statusBadge = document.getElementById("statusBadge");
+    const detailBox = document.getElementById("detailBox");
+
+    pdfInput.addEventListener("change", () => {
+      const file = pdfInput.files[0];
+      fileLabel.textContent = file
+        ? `${file.name} (${file.size.toLocaleString("id-ID")} bytes)`
+        : "Belum ada berkas dipilih";
+    });
+
+    verifyBtn.addEventListener("click", async () => {
+      resultBox.style.display = "block";
+      try {
+        const file = pdfInput.files[0];
+        if (!file) {
+          throw new Error("Silakan pilih berkas PDF terlebih dahulu.");
+        }
+
+        const pemText = document.getElementById("pemBox").value;
+        const sigHexText = document.getElementById("sigBox").value;
+
+        const { n, e } = await extractModulusAndExponent(pemText);
+        const sigBytes = fromHex(sigHexText);
+        const pdfBytes = new Uint8Array(await file.arrayBuffer());
+        const digestHex = toHex(sha3Bytes(pdfBytes));
+
+        const isValid = verifyRsaPssSha3(n, e, pdfBytes, sigBytes);
+
+        statusBadge.textContent = isValid ? "VALID — DOKUMEN ASLI & UTUH" : "INVALID — DOKUMEN BERUBAH / TIDAK COCOK";
+        statusBadge.className = "badge " + (isValid ? "valid" : "invalid");
+        detailBox.textContent =
+          `Nama berkas   : ${file.name}\n` +
+          `Ukuran berkas : ${pdfBytes.length} bytes\n` +
+          `Panjang kunci : ${n.toString(2).length} bit\n` +
+          `Hash SHA3-256 : ${digestHex}`;
+      } catch (err) {
+        statusBadge.textContent = "ERROR";
+        statusBadge.className = "badge info";
+        detailBox.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
