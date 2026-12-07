@@ -10,7 +10,7 @@
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 240px);
+      background: linear-gradient(155deg, #dbeafe 0%, #eef2ff 45%, #f8fafc 100%);
       color: #0f172a;
       max-width: 640px;
       margin: 2.25rem auto;
@@ -18,53 +18,61 @@
     }
     .card {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 1.65rem;
-      box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.12);
+      border: 1px solid #c7d2fe;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px -12px rgba(30, 58, 138, 0.16);
+    }
+    .card-header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3730a3 100%);
+      color: #ffffff;
+      padding: 1.45rem 1.65rem;
+    }
+    .card-body {
+      padding: 1.5rem 1.65rem 1.65rem;
     }
     .top-meta {
       display: inline-flex;
       align-items: center;
       gap: .4rem;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e0e7ff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       font-size: .75rem;
       font-weight: 700;
-      padding: .25rem .65rem;
+      padding: .25rem .68rem;
       border-radius: 999px;
-      margin-bottom: .65rem;
+      margin-bottom: .6rem;
       letter-spacing: .02em;
     }
-    h1 { font-size: 1.38rem; margin: 0 0 .35rem; letter-spacing: -0.015em; }
-    .sub { color: #475569; font-size: .92rem; margin: 0 0 1.25rem; line-height: 1.45; }
+    h1 { font-size: 1.38rem; margin: 0 0 .35rem; letter-spacing: -0.015em; color: #ffffff; }
+    .sub { color: #e0e7ff; font-size: .91rem; margin: 0; line-height: 1.45; }
     .dropzone {
       display: block;
-      border: 2px dashed #93c5fd;
+      border: 2px dashed #60a5fa;
       border-radius: 12px;
       padding: 1.35rem 1rem;
       text-align: center;
-      background: #f8fafc;
+      background: linear-gradient(180deg, #eff6ff 0%, #f5f3ff 100%);
       cursor: pointer;
       transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
     }
     .dropzone:hover {
       border-color: #2563eb;
-      background: #eff6ff;
+      background: #e0e7ff;
       transform: translateY(-1px);
     }
     input[type="file"] { display: none; }
     .file-name {
-      margin-top: .55rem;
+      margin-top: .6rem;
       font-size: .88rem;
-      color: #1e293b;
+      color: #1e3a8a;
       font-weight: 600;
       background: #ffffff;
       display: inline-block;
-      padding: .25rem .7rem;
+      padding: .28rem .75rem;
       border-radius: 999px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #bfdbfe;
     }
     button {
       width: 100%;
@@ -72,15 +80,15 @@
       padding: .78rem 1rem;
       border: 0;
       border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      background: linear-gradient(135deg, #2563eb, #4338ca);
       color: #fff;
       font-size: .95rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
       transition: filter .15s ease, transform .15s ease;
     }
-    button:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    button:hover { filter: brightness(1.06); transform: translateY(-1px); }
     button:active { transform: translateY(0); }
     .badge {
       display: inline-block;
@@ -92,7 +100,7 @@
     }
     .valid { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .invalid { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .info { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+    .info { background: #e0e7ff; color: #1e1b4b; border: 1px solid #c7d2fe; }
     pre {
       margin-top: .7rem;
       background: #0f172a;
@@ -108,21 +116,21 @@
     }
     .qr-box {
       margin-top: 1.5rem;
-      padding: 1.25rem 1rem 1.1rem;
-      border-top: 1px solid #e2e8f0;
-      background: #f8fafc;
-      border-radius: 12px;
+      padding: 1.25rem 1rem 1.15rem;
+      border: 1px solid #c7d2fe;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+      border-radius: 14px;
       text-align: center;
     }
-    .qr-box h2 { font-size: 1.02rem; margin: 0 0 .3rem; }
+    .qr-box h2 { font-size: 1.02rem; margin: 0 0 .3rem; color: #1e1b4b; }
     .qr-box p { font-size: .85rem; color: #475569; margin: 0 0 .9rem; }
     #qrcode {
       display: inline-flex;
       padding: .8rem;
       background: #fff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #c7d2fe;
       border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.1);
     }
     .url-row {
       display: flex;
@@ -132,7 +140,7 @@
     .url-row input {
       flex: 1;
       padding: .55rem .7rem;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #a5b4fc;
       border-radius: 8px;
       font-size: .82rem;
       background: #ffffff;
@@ -141,7 +149,7 @@
     .url-row input:focus, textarea:focus {
       outline: none;
       border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
     }
     .url-row button {
       width: auto;
@@ -154,12 +162,12 @@
       margin-top: 1.1rem;
       font-size: .85rem;
       color: #475569;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: .65rem .85rem;
     }
-    summary { cursor: pointer; font-weight: 600; color: #334155; }
+    summary { cursor: pointer; font-weight: 600; color: #1e293b; }
     textarea {
       width: 100%;
       margin-top: .45rem;
@@ -175,38 +183,41 @@
 </head>
 <body>
   <div class="card">
-    <div class="top-meta">RSA-PSS &bull; SHA3-256 &bull; 2048-bit</div>
-    <h1>Verifikasi Tanda Tangan Dokumen PDF</h1>
-    <p class="sub">Unggah berkas PDF untuk memeriksa keaslian &amp; integritas dokumen secara langsung di browser.</p>
-
-    <label class="dropzone" for="pdfInput">
-      <div><strong>Klik untuk pilih berkas PDF</strong> (misalnya <code>cv.pdf</code>)</div>
-      <div class="file-name" id="fileLabel">Belum ada berkas dipilih</div>
-      <input id="pdfInput" type="file" accept="application/pdf,.pdf" />
-    </label>
-
-    <button id="verifyBtn" type="button">Verifikasi PDF</button>
-
-    <div id="resultBox" style="display:none;">
-      <div id="statusBadge" class="badge info">MENUNGGU</div>
-      <pre id="detailBox"></pre>
+    <div class="card-header">
+      <div class="top-meta">RSA-PSS &bull; SHA3-256 &bull; 2048-bit</div>
+      <h1>Verifikasi Tanda Tangan Dokumen PDF</h1>
+      <p class="sub">Unggah berkas PDF untuk memeriksa keaslian &amp; integritas dokumen secara langsung di browser.</p>
     </div>
 
-    <div class="qr-box">
-      <h2>QR Code Halaman Verifikasi</h2>
-      <p>Scan QR Code ini dengan kamera HP untuk membuka halaman verifikasi.</p>
-      <div id="qrcode"></div>
-      <div class="url-row">
-        <input id="qrUrlInput" type="text" placeholder="https://username.github.io/verifikasi-cv/" />
-        <button id="updateQrBtn" type="button">Perbarui QR</button>
+    <div class="card-body">
+      <label class="dropzone" for="pdfInput">
+        <div><strong>Klik untuk pilih berkas PDF</strong> (misalnya <code>cv.pdf</code>)</div>
+        <div class="file-name" id="fileLabel">Belum ada berkas dipilih</div>
+        <input id="pdfInput" type="file" accept="application/pdf,.pdf" />
+      </label>
+
+      <button id="verifyBtn" type="button">Verifikasi PDF</button>
+
+      <div id="resultBox" style="display:none;">
+        <div id="statusBadge" class="badge info">MENUNGGU</div>
+        <pre id="detailBox"></pre>
       </div>
-    </div>
 
-    <details>
-      <summary>Kunci publik &amp; signature bawaan (opsional diubah)</summary>
-      <label style="display:block;margin-top:.65rem;">
-        Public Key (PEM)
-        <textarea id="pemBox" rows="6">-----BEGIN PUBLIC KEY-----
+      <div class="qr-box">
+        <h2>QR Code Halaman Verifikasi</h2>
+        <p>Scan QR Code ini dengan kamera HP untuk membuka halaman verifikasi.</p>
+        <div id="qrcode"></div>
+        <div class="url-row">
+          <input id="qrUrlInput" type="text" placeholder="https://username.github.io/verifikasi-cv/" />
+          <button id="updateQrBtn" type="button">Perbarui QR</button>
+        </div>
+      </div>
+
+      <details>
+        <summary>Kunci publik &amp; signature bawaan (opsional diubah)</summary>
+        <label style="display:block;margin-top:.65rem;">
+          Public Key (PEM)
+          <textarea id="pemBox" rows="6">-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4VKM0wMVXk6Ql+DPs52G
 jwUqgCcO7ppfPqR+f7IntZNZ4SPzT09GDOkG+zRm3uW6GKoI55UwCbDPiAIBqyQH
 jpudSx8dHLhjsX7VZdQ/Ylrm0UCLi9Lr3To8kW+rLweLmiXnIfOK5m34JDtyKYvw
@@ -215,12 +226,13 @@ M4hehjoehhZShH4CEMYazrpy6chJ/S0/+rrOqeQZr4OQ+7o8oBU+cerB9T6rk/at
 86EPXhGk9sDB/6ncN37u18JlgN1H48pjyiyyCGSDOYe/5JJ4IMxKsGk79Zxq7sGg
 4QIDAQAB
 -----END PUBLIC KEY-----</textarea>
-      </label>
-      <label style="display:block;margin-top:.65rem;">
-        Signature (Hex)
-        <textarea id="sigBox" rows="4">0bf9446ee9137ae09c39287985a1702620a154e91554e819c53a49d5cb8c01f3c1ab4d8e015eb20babff1ee4e9b6860a363a18334ea4892fe9e61c3cb75d938c58b3ed25051dd41c7f7d26aff2770a947671db2c7922fd024ea6857b3167b00a28e22a137a308ea1399275564ad0961334692b35bafb5736e409c808a0451a22b02ee3f357ee99af8a46c289819e25193850ebe5758bb66aa0b4be2c16d8fb10b21469d10ddb1166d7ada3ecd7f8f54228deed29fe9084f8df22f6223eddfe2e897b227d8346f05bf37d82a135229015f94ff89ae46d26caac24df180fcbda241c4818981c45aed9b4f441bd60620970aff1da0e41a0475a368f66bf4311bb8e</textarea>
-      </label>
-    </details>
+        </label>
+        <label style="display:block;margin-top:.65rem;">
+          Signature (Hex)
+          <textarea id="sigBox" rows="4">0bf9446ee9137ae09c39287985a1702620a154e91554e819c53a49d5cb8c01f3c1ab4d8e015eb20babff1ee4e9b6860a363a18334ea4892fe9e61c3cb75d938c58b3ed25051dd41c7f7d26aff2770a947671db2c7922fd024ea6857b3167b00a28e22a137a308ea1399275564ad0961334692b35bafb5736e409c808a0451a22b02ee3f357ee99af8a46c289819e25193850ebe5758bb66aa0b4be2c16d8fb10b21469d10ddb1166d7ada3ecd7f8f54228deed29fe9084f8df22f6223eddfe2e897b227d8346f05bf37d82a135229015f94ff89ae46d26caac24df180fcbda241c4818981c45aed9b4f441bd60620970aff1da0e41a0475a368f66bf4311bb8e</textarea>
+        </label>
+      </details>
+    </div>
   </div>
 
   <script>
